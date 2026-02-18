@@ -132,7 +132,7 @@ namespace UpdateVBA
 			string fn = Path.GetFileNameWithoutExtension(filename);
 			string ext = Path.GetExtension(filename);
 			string path = Path.GetDirectoryName(filename);
-			return Path.Combine(path, fn + "_PURGED" + ext);
+			return Path.Combine(path, fn + "_edited" + ext);
 		}
 		public static byte[] HexToByte(string hex)
 		{

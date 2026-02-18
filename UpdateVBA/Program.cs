@@ -79,7 +79,7 @@ namespace UpdateVBA
                 // VBA Purging
                 try
                 {
-                    // Make a copy of document to VBA Purge if user is not listing  modules  
+                    // Make a copy of vbaProject.bin file to edit if user is not listing  modules  
                     if (!list_modules)
                     {
                         if (File.Exists(outFilename)) File.Delete(outFilename);
