@@ -5,7 +5,7 @@ using OpenMcdf;
 using System.IO;
 
 
-namespace OfficePurge
+namespace UpdateVBA
 {
     class Program
     {
@@ -184,7 +184,7 @@ namespace OfficePurge
                 // Error handle when document is not OLE/CFBF format
                 catch (CFFileFormatException)
                 {
-                    Console.WriteLine("\n[!] Incorrect filetype (-f). Must be an OLE strucutred file. OfficePurge supports .doc, .xls, or .pub documents.\n");
+                    Console.WriteLine("\n[!] Incorrect filetype (-f). Must be an OLE strucutred file. UpdateVBA supports .doc, .xls, or .pub documents.\n");
                 }
             }
             // Error handle for incorrect use of flags

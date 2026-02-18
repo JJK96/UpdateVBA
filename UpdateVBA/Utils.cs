@@ -5,7 +5,7 @@ using System.Text;
 using System.IO;
 using Kavod.Vba.Compression;
 
-namespace OfficePurge
+namespace UpdateVBA
 {
     class Utils
     {

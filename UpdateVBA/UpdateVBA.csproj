@@ -6,8 +6,8 @@
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
     <ProjectGuid>{75388EB1-2E2D-4EE3-A326-C9458C801911}</ProjectGuid>
     <OutputType>Exe</OutputType>
-    <RootNamespace>OfficePurge</RootNamespace>
-    <AssemblyName>OfficePurge</AssemblyName>
+    <RootNamespace>UpdateVBA</RootNamespace>
+    <AssemblyName>UpdateVBA</AssemblyName>
     <TargetFrameworkVersion>v4.7</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
@@ -51,7 +51,6 @@
     <Compile Include="Utils.cs" />
     <Compile Include="KavodCompression.cs" />
     <Compile Include="Program.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
