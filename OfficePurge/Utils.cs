@@ -30,27 +30,13 @@ namespace OfficePurge
 		}
 		public static void HelpMenu()
 		{
-			Console.WriteLine("\n  __  ____  ____  __  ___  ____  ____  _  _  ____   ___  ____ ");
-			Console.WriteLine(" /  \\(  __)(  __)(  )/ __)(  __)(  _ \\/ )( \\(  _ \\ / __)(  __)");
-			Console.WriteLine("(  O )) _)  ) _)  )(( (__  ) _)  ) __/) \\/ ( )   /( (_ \\ ) _) ");
-			Console.WriteLine(" \\__/(__)  (__)  (__)\\___)(____)(__)  \\____/(__\\_) \\___/(____) v1.0");
-			Console.WriteLine("\n\n Author: Andrew Oliveau\n\n");
-			Console.WriteLine(" DESCRIPTION:");
-			Console.WriteLine("\n\tOfficePurge is a C# tool that VBA purges malicious Office documents. ");
-			Console.WriteLine("\n\tVBA purging removes P-code from module streams within Office documents. ");
-			Console.WriteLine("\n\tDocuments that only contain source code and no compiled code are more");
-			Console.WriteLine("\n\tlikely to evade AV detection and YARA rules.\n\n\t\n");
 			Console.WriteLine(" USAGE:");
-			Console.WriteLine("\n\t-d : Document type (word, excel, publisher)");
-			Console.WriteLine("\n\t-f : Filename to VBA Purge");
-			Console.WriteLine("\n\t-m : Module within document to VBA Purge");
+			Console.WriteLine("\n\t-f : Filename to vbaProject.bin");
+			Console.WriteLine("\n\t-o : Optional output filename");
+			Console.WriteLine("\n\t-v : Filename to VBA source code");
+			Console.WriteLine("\n\t-m : Module within document to store VBA in");
 			Console.WriteLine("\n\t-l : List module streams in document");
 			Console.WriteLine("\n\t-h : Show help menu.\n\n");
-			Console.WriteLine(" EXAMPLES:");
-			Console.WriteLine("\n\t .\\OfficePurge.exe -d word -f .\\malicious.doc -m NewMacros");
-			Console.WriteLine("\n\t .\\OfficePurge.exe -d excel -f .\\payroll.xls -m Module1");
-			Console.WriteLine("\n\t .\\OfficePurge.exe -d publisher -f .\\donuts.pub -m ThisDocument");
-			Console.WriteLine("\n\t .\\OfficePurge.exe -d word -f .\\malicious.doc -l\n\n");
 		}
 		public static List<ModuleInformation> ParseModulesFromDirStream(byte[] dirStream)
 		{
@@ -137,7 +123,7 @@ namespace OfficePurge
 			string vbaModuleText = Encoding.UTF8.GetString(Decompress(moduleStream.Skip((int)textOffset).ToArray()));
 			return vbaModuleText;
 		}
-		public static byte[] RemovePcodeInModuleStream(byte[] moduleStream, UInt32 textOffset, string OG_VBACode)
+		public static byte[] RemovePcodeInModuleStream(byte[] moduleStream, string OG_VBACode)
 		{
 			return Compress(Encoding.UTF8.GetBytes(OG_VBACode)).ToArray();
 		}

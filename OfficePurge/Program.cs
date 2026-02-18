@@ -9,9 +9,10 @@ namespace OfficePurge
 {
     class Program
     {
-        private static string document = "";
         private static string filename = "";
+        private static string vba_file = "";
         private static string module = "";
+        private static string outFilename = "";
         private static bool list_modules = false;
 
         public static void PrintHelp()
@@ -30,21 +31,6 @@ namespace OfficePurge
 
                 Dictionary<string, string> argDict = Utils.ParseArgs(args);
 
-                if (argDict.ContainsKey("d"))
-                {
-                    document = argDict["d"];
-                    if (document != "word" && document != "excel" && document != "publisher")
-                    {
-                        Console.WriteLine("\n[!] Unknown document type. Options are 'word', 'excel', or 'publisher'.\n");
-                        return;
-                    }
-                }
-                else
-                {
-                    Console.WriteLine("\n[!] Missing document type (-d)\n");
-                    return;
-                }
-
                 if (argDict.ContainsKey("f"))
                 {
                     filename = argDict["f"];
@@ -52,6 +38,24 @@ namespace OfficePurge
                 else
                 {
                     Console.WriteLine("\n[!] Missing file (-f)\n");
+                    return;
+                }
+
+                if (argDict.ContainsKey("o"))
+                {
+                    outFilename = argDict["o"];
+                }
+				else
+				{
+                    outFilename = Utils.getOutFilename(filename);
+				}
+
+                if (argDict.ContainsKey("v")) {
+                    vba_file = argDict["v"];
+                }
+                else
+                {
+                    Console.WriteLine("\n[!] Missing macro file (-v)\n");
                     return;
                 }
 
@@ -78,9 +82,6 @@ namespace OfficePurge
                     // Make a copy of document to VBA Purge if user is not listing  modules  
                     if (!list_modules)
                     {
-                        string outFilename = Utils.getOutFilename(filename);
-                        string oleFilename = outFilename;
-
                         if (File.Exists(outFilename)) File.Delete(outFilename);
                         File.Copy(filename, outFilename);
                         filename = outFilename;
@@ -88,22 +89,6 @@ namespace OfficePurge
 
                     CompoundFile cf = new CompoundFile(filename, CFSUpdateMode.Update, 0);
                     CFStorage commonStorage = cf.RootStorage;
-
-                    if (document == "word")
-                    {
-                        commonStorage = cf.RootStorage.GetStorage("Macros");
-                    }
-
-                    else if (document == "excel")
-                    {
-                        commonStorage = cf.RootStorage.GetStorage("_VBA_PROJECT_CUR");
-                    }
-
-                    else if (document == "publisher")
-                    {
-                        commonStorage = cf.RootStorage.GetStorage("VBA");
-                    }
-
 
                     // Grab data from "dir" module stream. Used to retrieve list of module streams in document.
                     byte[] dirStream = Utils.Decompress(commonStorage.GetStorage("VBA").GetStream("dir").GetData());
@@ -129,18 +114,17 @@ namespace OfficePurge
                         if (vbaModule.moduleName == module)
                         {
                             Console.WriteLine("\n[*] VBA module name: " + vbaModule.moduleName);
-                            Console.WriteLine("\n[*] Offset for code: " + vbaModule.textOffset);
-                            Console.WriteLine("\n[*] Now purging VBA code in module: " + vbaModule.moduleName);
+                            //Console.WriteLine("\n[*] Offset for code: " + vbaModule.textOffset);
+                            Console.WriteLine("\n[*] Now updating VBA code in module: " + vbaModule.moduleName);
 
                             // Get the CompressedSourceCode from module   
                             streamBytes = commonStorage.GetStorage("VBA").GetStream(vbaModule.moduleName).GetData();
-                            string OG_VBACode = Utils.GetVBATextFromModuleStream(streamBytes, vbaModule.textOffset);
+                            string OG_VBACode = File.ReadAllText(vba_file);
 
                             // Remove P-code from module stream and set the module to only have the CompressedSourceCode
-                            streamBytes = Utils.RemovePcodeInModuleStream(streamBytes, vbaModule.textOffset, OG_VBACode);
+                            streamBytes = Utils.RemovePcodeInModuleStream(streamBytes, OG_VBACode);
                             commonStorage.GetStorage("VBA").GetStream(vbaModule.moduleName).SetData(streamBytes);
                             module_found = true;
-
                         }
                     }
 
@@ -206,7 +190,7 @@ namespace OfficePurge
             // Error handle for incorrect use of flags
             catch (IndexOutOfRangeException)
             {
-                Console.WriteLine("\n[!] Flags (-d), (-f), (-m) need an argument. Make sure you have provided these flags an argument.\n");
+                Console.WriteLine("\n[!] Flags (-o) (-v) (-f), (-m) need an argument. Make sure you have provided these flags an argument.\n");
             }
         }
     }
