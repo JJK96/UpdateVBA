@@ -19,4 +19,5 @@ The below 3rd party libraries are used in this project.
 ### Steps to Build
 * Install Mono
 * `msbuild /t:restore`
-* `msbuild`
+* Debug build: `msbuild`
+* Release build: `msbuild /p:Configuration=Release`
