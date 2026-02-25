@@ -110,22 +110,24 @@ namespace UpdateVBA
                     bool module_found = false;
                     foreach (var vbaModule in vbaModules)
                     {
+                        Console.WriteLine("\n[*] VBA module name: " + vbaModule.moduleName);
+                        //Console.WriteLine("\n[*] Offset for code: " + vbaModule.textOffset);
+                        Console.WriteLine("\n[*] Now updating VBA code in module: " + vbaModule.moduleName);
+
+                        // Get the CompressedSourceCode from module   
+                        streamBytes = commonStorage.GetStorage("VBA").GetStream(vbaModule.moduleName).GetData();
                         //VBA Purging begins
                         if (vbaModule.moduleName == module)
                         {
-                            Console.WriteLine("\n[*] VBA module name: " + vbaModule.moduleName);
-                            //Console.WriteLine("\n[*] Offset for code: " + vbaModule.textOffset);
-                            Console.WriteLine("\n[*] Now updating VBA code in module: " + vbaModule.moduleName);
-
-                            // Get the CompressedSourceCode from module   
-                            streamBytes = commonStorage.GetStorage("VBA").GetStream(vbaModule.moduleName).GetData();
                             string OG_VBACode = File.ReadAllText(vba_file);
-
                             // Remove P-code from module stream and set the module to only have the CompressedSourceCode
                             streamBytes = Utils.RemovePcodeInModuleStream(streamBytes, OG_VBACode);
-                            commonStorage.GetStorage("VBA").GetStream(vbaModule.moduleName).SetData(streamBytes);
-                            module_found = true;
+                        } else {
+                            // Also remove P-code from other modules, because the offsets will be reset.
+                            streamBytes = streamBytes.Skip((int)vbaModule.textOffset).ToArray();
                         }
+                        commonStorage.GetStorage("VBA").GetStream(vbaModule.moduleName).SetData(streamBytes);
+                        module_found = true;
                     }
 
                     if (module_found == false)
